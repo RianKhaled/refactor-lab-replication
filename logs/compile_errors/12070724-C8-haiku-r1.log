@@ -1,0 +1,6 @@
+[ERROR] COMPILATION ERROR : 
+[ERROR] /Users/ammar/.t3/scratch/2026-11-21-now-i-want-to-put-37f64805/output/sc-experiment/runs/12070724-C8-haiku-r1/src/main/java/org/apache/commons/cli/GnuParser.java:[56,1] java.lang.Override is not a repeatable annotation interface
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.16.0:compile (default-compile) on project commons-cli: Compilation failure
+[ERROR] /Users/ammar/.t3/scratch/2026-11-21-now-i-want-to-put-37f64805/output/sc-experiment/runs/12070724-C8-haiku-r1/src/main/java/org/apache/commons/cli/GnuParser.java:[56,1] java.lang.Override is not a repeatable annotation interface
+[ERROR] 
+[ERROR] -> [Help 1]

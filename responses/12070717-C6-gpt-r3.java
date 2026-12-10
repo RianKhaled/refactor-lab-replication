@@ -1,0 +1,50 @@
+public CharSequence pad(final boolean addIndent, final CharSequence text) {
+        if (text.length() >= maxWidth) {
+            return text;
+        }
+        switch (alignment) {
+        case CENTER:
+            return padCenter(addIndent, text);
+        default:
+            return padLeftOrRight(addIndent, text);
+        }
+    }
+
+    private String padCenter(final boolean addIndent, final CharSequence text) {
+        final int padLen;
+        if (maxWidth == UNSET_MAX_WIDTH) {
+            padLen = addIndent ? indent : 0;
+        } else {
+            padLen = maxWidth - text.length();
+        }
+        final int left = padLen / 2;
+        final String leftPad = Util.repeatSpace(left);
+        final String rightPad = Util.repeatSpace(padLen - left);
+        return new StringBuilder().append(leftPad).append(text).append(rightPad).toString();
+    }
+
+    private String padLeftOrRight(final boolean addIndent, final CharSequence text) {
+        final String indentPad;
+        final String rest;
+        if (maxWidth == UNSET_MAX_WIDTH) {
+            indentPad = addIndent ? Util.repeatSpace(indent) : "";
+            rest = "";
+        } else {
+            int restLen = maxWidth - text.length();
+            if (addIndent && restLen >= indent) {
+                indentPad = Util.repeatSpace(indent);
+                restLen -= indent;
+            } else {
+                indentPad = "";
+            }
+            rest = Util.repeatSpace(restLen);
+        }
+
+        final StringBuilder sb = new StringBuilder().append(indentPad);
+        if (alignment == Alignment.LEFT) {
+            sb.append(text).append(rest);
+        } else {
+            sb.append(rest).append(text);
+        }
+        return sb.toString();
+    }

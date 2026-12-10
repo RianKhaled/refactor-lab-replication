@@ -1,0 +1,6 @@
+[ERROR] COMPILATION ERROR : 
+[ERROR] /Users/ammar/.t3/scratch/2026-11-21-now-i-want-to-put-37f64805/output/sc-experiment/runs/12070717-C3-gpt-r1/src/main/java/org/apache/commons/cli/Parser.java:[165,36] unreported exception org.apache.commons.cli.AlreadySelectedException; must be caught or declared to be thrown
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.16.0:compile (default-compile) on project commons-cli: Compilation failure
+[ERROR] /Users/ammar/.t3/scratch/2026-11-21-now-i-want-to-put-37f64805/output/sc-experiment/runs/12070717-C3-gpt-r1/src/main/java/org/apache/commons/cli/Parser.java:[165,36] unreported exception org.apache.commons.cli.AlreadySelectedException; must be caught or declared to be thrown
+[ERROR] 
+[ERROR] -> [Help 1]

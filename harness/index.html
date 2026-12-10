@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refactor Lab</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#272b35; --text:#e8eaf0; --muted:#8b91a1; --accent:#7c9cff; --ok:#3ecf8e; --bad:#ff6b6b; --warn:#f5b84b; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 -apple-system, "SF Pro Text", Inter, system-ui, sans-serif }
+  header { display:flex; align-items:center; justify-content:space-between; padding:18px 28px; border-bottom:1px solid var(--line) }
+  header h1 { margin:0; font-size:18px; font-weight:650 }
+  header p { margin:2px 0 0; color:var(--muted); font-size:13px }
+  main { display:grid; grid-template-columns:320px 1fr; gap:20px; padding:20px 28px }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px }
+  h2 { margin:0 0 12px; font-size:13px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.05em }
+  label.row { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); cursor:pointer }
+  label.row:last-child { border:0 }
+  .sub { color:var(--muted); font-size:12px }
+  .mono { font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:12px }
+  .controls { display:flex; gap:10px; margin-top:12px }
+  select, button { background:#0f1115; color:var(--text); border:1px solid var(--line); border-radius:9px; padding:8px 10px; font:inherit }
+  button.primary { width:100%; margin-top:16px; background:var(--accent); color:#0b0d12; border:0; font-weight:650; padding:11px; cursor:pointer }
+  button.primary:disabled { opacity:.5; cursor:default }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-bottom:20px }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px }
+  .card h3 { margin:0 0 10px; font-size:15px }
+  .kv { display:flex; justify-content:space-between; padding:4px 0; color:var(--muted) }
+  .kv b { color:var(--text); font-variant-numeric:tabular-nums }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
+  th { text-align:left; color:var(--muted); font-weight:500; font-size:12px; padding:8px; border-bottom:1px solid var(--line) }
+  td { padding:9px 8px; border-bottom:1px solid var(--line) }
+  tr.click { cursor:pointer } tr.click:hover td { background:#1c2029 }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600 }
+  .pass { background:rgba(62,207,142,.15); color:var(--ok) } .fail { background:rgba(255,107,107,.15); color:var(--bad) } .run { background:rgba(124,156,255,.15); color:var(--accent) }
+  .neg { color:var(--ok) } .pos { color:var(--bad) }
+  .progress { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-top:12px } .progress i { display:block; height:100%; background:var(--accent); width:0; transition:width .3s }
+  dialog { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:14px; width:min(1200px,94vw); max-height:88vh; padding:20px }
+  dialog::backdrop { background:rgba(0,0,0,.6) }
+  .diff { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+  pre { background:#0b0d12; border:1px solid var(--line); border-radius:10px; padding:12px; overflow:auto; max-height:60vh; margin:0; font:12px/1.5 ui-monospace, Menlo, monospace }
+  .empty { color:var(--muted); text-align:center; padding:30px }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Refactor Lab · LLM Extract Method study</h1>
+    <p>Gate 1: compiles and keeps 100% of existing JUnit tests passing. Gate 2: change in cyclomatic complexity and method length. Subject: Apache Commons CLI.</p>
+  </div>
+  <button onclick="exportCsv()">Export CSV</button>
+</header>
+<main>
+  <section>
+    <div class="panel">
+      <h2>Cases</h2>
+      <div id="cases"></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>Models</h2>
+      <div id="models"></div>
+      <div class="controls">
+        <select id="runs"><option value="1">1 run</option><option value="3" selected>3 runs</option></select>
+        <select id="parallel"><option value="2">2 parallel</option><option value="3" selected>3 parallel</option><option value="4">4 parallel</option></select>
+      </div>
+      <button class="primary" id="go" onclick="start()">Run experiment</button>
+      <div class="progress"><i id="bar"></i></div>
+      <div class="sub" id="prog" style="margin-top:6px"></div>
+    </div>
+  </section>
+  <section>
+    <div class="cards" id="summary"></div>
+    <div class="panel">
+      <h2>Runs</h2>
+      <table>
+        <thead><tr><th>Case</th><th>Model</th><th>Run</th><th>Status</th><th>Step</th><th>Gate 1</th><th>Extracted</th><th>CC before → after</th><th>ΔCC</th><th>ΔSLOC</th><th>Time</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="11" class="empty">No runs yet. Pick cases and models, then press Run.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<dialog id="dlg"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b id="dtitle"></b><button onclick="dlg.close()">Close</button></div><div id="dmeta" class="sub" style="margin-bottom:12px"></div><div class="diff"><div><h2>Before</h2><pre id="dbefore"></pre></div><div><h2>After</h2><pre id="dafter"></pre></div></div></dialog>
+<script>
+const rows = new Map()
+let config, total = 0, labels = {}
+const $ = (id) => document.getElementById(id)
+const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])
+
+async function init() {
+  config = await (await fetch("/api/config")).json()
+  config.models.forEach((m) => labels[m.id] = m.label)
+  $("cases").innerHTML = config.cases.map((c) => `<label class="row"><input type="checkbox" value="${c.id}" checked><div><b>${c.id}</b> <span class="mono">${c.method}()</span><div class="sub">${c.category} · CC ${c.ccn} · ${c.nloc} SLOC</div></div></label>`).join("")
+  $("models").innerHTML = config.models.map((m) => `<label class="row"><input type="checkbox" value="${m.id}" ${["gpt", "gpt6", "opus"].includes(m.id) ? "checked" : ""}><div>${m.label}</div></label>`).join("")
+  ;(await (await fetch("/api/results")).json()).forEach((r) => rows.set(r.id, r))
+  render()
+  const es = new EventSource("/api/events")
+  es.addEventListener("row", (e) => { const r = JSON.parse(e.data); rows.set(r.id, r); render() })
+  es.addEventListener("batch", (e) => { total = JSON.parse(e.data).total; $("go").disabled = true; render() })
+  es.addEventListener("done", () => { $("go").disabled = false; render() })
+  $("go").disabled = config.running
+}
+
+async function start() {
+  const pick = (id) => [...document.querySelectorAll(`#${id} input:checked`)].map((i) => i.value)
+  const body = { cases: pick("cases"), models: pick("models"), runs: +$("runs").value, parallel: +$("parallel").value }
+  if (!body.cases.length || !body.models.length) return alert("Pick at least one case and one model")
+  const r = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+  if (!r.ok) alert((await r.json()).error)
+}
+
+function fmt(n) { return n == null ? "—" : (n > 0 ? "+" : "") + n }
+function render() {
+  const list = [...rows.values()].sort((a, b) => (b.id > a.id ? 1 : -1))
+  const latest = list[0]?.batch
+  const current = list.filter((r) => r.batch === latest)
+  const doneCount = current.filter((r) => r.status !== "running").length
+  if (total) { $("bar").style.width = `${(doneCount / total) * 100}%`; $("prog").textContent = `${doneCount} of ${total} runs finished` }
+  $("rows").innerHTML = list.length ? list.map((r) => `<tr class="click" onclick="show('${r.id}')">
+    <td><b>${r.case}</b> <span class="mono sub">${r.method}</span></td><td>${labels[r.model] ?? r.model}</td><td>${r.run}</td>
+    <td><span class="pill ${r.status === "passed" ? "pass" : r.status === "failed" ? "fail" : "run"}">${r.status}</span></td>
+    <td class="sub">${esc(r.step)}</td><td>${r.gate1 == null ? "—" : r.gate1 ? "✓" : "✗"}</td><td>${r.extracted == null ? "—" : r.extracted ? `✓ ${r.helpers}` : "✗"}</td>
+    <td>${r.before_ccn ?? "—"} → ${r.after_ccn ?? "—"}</td><td class="${r.d_ccn < 0 ? "neg" : r.d_ccn > 0 ? "pos" : ""}">${fmt(r.d_ccn)}</td><td class="${r.d_nloc < 0 ? "neg" : r.d_nloc > 0 ? "pos" : ""}">${fmt(r.d_nloc)}</td><td class="sub">${r.total_secs ? r.total_secs + "s" : ""}</td></tr>`).join("") : `<tr><td colspan="11" class="empty">No runs yet.</td></tr>`
+  const done = list.filter((r) => r.status !== "running")
+  const models = [...new Set(done.map((r) => r.model))]
+  $("summary").innerHTML = models.map((m) => {
+    const rs = done.filter((r) => r.model === m)
+    const pass = rs.filter((r) => r.gate1)
+    const byCase = {}
+    rs.forEach((r) => { (byCase[r.case] ??= []).push(r.gate1) })
+    const triple = Object.values(byCase).filter((v) => v.length >= 3)
+    const stable = triple.filter((v) => v.every(Boolean)).length
+    const avg = (k) => pass.length ? (pass.reduce((s, r) => s + (r[k] ?? 0), 0) / pass.length).toFixed(1) : "—"
+    const ext = rs.filter((r) => r.extracted).length
+    return `<div class="card"><h3>${labels[m] ?? m}</h3>
+      <div class="kv">Gate 1 pass rate <b>${pass.length}/${rs.length} (${Math.round((pass.length / rs.length) * 100)}%)</b></div>
+      <div class="kv">3/3 consistent cases <b>${triple.length ? `${stable}/${triple.length}` : "—"}</b></div>
+      <div class="kv">Extraction performed <b>${ext}/${rs.length}</b></div>
+      <div class="kv">Mean ΔCC (passing) <b>${avg("d_ccn")}</b></div>
+      <div class="kv">Mean ΔSLOC (passing) <b>${avg("d_nloc")}</b></div></div>`
+  }).join("")
+}
+
+function show(id) {
+  const r = rows.get(id)
+  $("dtitle").textContent = `${r.case} · ${r.method}() · ${labels[r.model] ?? r.model} · run ${r.run}`
+  $("dmeta").innerHTML = `Status: <b>${r.status}</b> · ${esc(r.step)} ${r.tests_summary ? "· " + esc(r.tests_summary) : ""} ${r.failure ? "· Failure: " + esc(r.failure) : ""} ${r.log ? `<pre style="margin-top:8px">${esc(r.log)}</pre>` : ""}`
+  $("dbefore").textContent = r.before_code || ""
+  $("dafter").textContent = r.after_code || ""
+  $("dlg").showModal()
+}
+
+function exportCsv() {
+  const keys = ["batch", "case", "method", "category", "model", "run", "status", "gate1", "compiles", "tests", "extracted", "helpers", "before_ccn", "after_ccn", "d_ccn", "before_nloc", "after_nloc", "d_nloc", "family_ccn", "failure", "model_secs", "total_secs"]
+  const csv = [keys.join(","), ...[...rows.values()].map((r) => keys.map((k) => JSON.stringify(r[k] ?? "")).join(","))].join("\n")
+  const a = document.createElement("a")
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }))
+  a.download = "refactor-lab-results.csv"
+  a.click()
+}
+init()
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[
+  { "id": "C1", "file": "src/main/java/org/apache/commons/cli/HelpFormatter.java", "method": "appendOptions", "category": "Long method with nested loops" },
+  { "id": "C2", "file": "src/main/java/org/apache/commons/cli/PosixParser.java", "method": "flatten", "category": "Long method with branching" },
+  { "id": "C3", "file": "src/main/java/org/apache/commons/cli/Parser.java", "method": "parse", "long": "Parser::parse( final Options options , final String [ ] arguments , final Properties properties , final boolean stopAtNonOption)", "category": "Long method with branching" },
+  { "id": "C4", "file": "src/main/java/org/apache/commons/cli/DefaultParser.java", "method": "handleShortAndLongOption", "category": "Deep conditional chain" },
+  { "id": "C5", "file": "src/main/java/org/apache/commons/cli/Parser.java", "method": "processProperties", "category": "Deep conditional chain" },
+  { "id": "C6", "file": "src/main/java/org/apache/commons/cli/help/TextStyle.java", "method": "pad", "category": "String formatting logic" },
+  { "id": "C7", "file": "src/main/java/org/apache/commons/cli/help/TextHelpAppendable.java", "method": "adjustTableFormat", "category": "Long method with nested loops" },
+  { "id": "C8", "file": "src/main/java/org/apache/commons/cli/GnuParser.java", "method": "flatten", "category": "Long method with branching" }
+]

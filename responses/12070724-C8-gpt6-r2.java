@@ -1,0 +1,54 @@
+protected String[] flatten(final Options options, final String[] arguments, final boolean stopAtNonOption) {
+        final List<String> tokens = new ArrayList<>();
+        for (int i = 0; i < arguments.length; i++) {
+            final String arg = arguments[i];
+            if (arg != null && flattenArgument(options, arg, stopAtNonOption, tokens)) {
+                addRemainingArguments(arguments, i + 1, tokens);
+                break;
+            }
+        }
+        return tokens.toArray(Util.EMPTY_STRING_ARRAY);
+    }
+
+    private boolean flattenArgument(final Options options, final String arg, final boolean stopAtNonOption,
+            final List<String> tokens) {
+        if (OptionFormatter.DEFAULT_LONG_OPT_PREFIX.equals(arg)) {
+            tokens.add(OptionFormatter.DEFAULT_LONG_OPT_PREFIX);
+            return true;
+        }
+        if (OptionFormatter.DEFAULT_OPT_PREFIX.equals(arg)) {
+            tokens.add(OptionFormatter.DEFAULT_OPT_PREFIX);
+        } else if (arg.startsWith(OptionFormatter.DEFAULT_OPT_PREFIX)) {
+            return flattenOption(options, arg, stopAtNonOption, tokens);
+        } else {
+            tokens.add(arg);
+        }
+        return false;
+    }
+
+    private boolean flattenOption(final Options options, final String arg, final boolean stopAtNonOption,
+            final List<String> tokens) {
+        final String opt = Util.stripLeadingHyphens(arg);
+        if (options.hasOption(opt)) {
+            tokens.add(arg);
+            return false;
+        }
+        final int equalPos = DefaultParser.indexOfEqual(opt);
+        if (equalPos != -1 && options.hasOption(opt.substring(0, equalPos))) {
+            tokens.add(arg.substring(0, arg.indexOf(Char.EQUAL)));
+            tokens.add(arg.substring(arg.indexOf(Char.EQUAL) + 1));
+        } else if (options.hasOption(arg.substring(0, 2))) {
+            tokens.add(arg.substring(0, 2));
+            tokens.add(arg.substring(2));
+        } else {
+            tokens.add(arg);
+            return stopAtNonOption;
+        }
+        return false;
+    }
+
+    private void addRemainingArguments(final String[] arguments, final int start, final List<String> tokens) {
+        for (int i = start; i < arguments.length; i++) {
+            tokens.add(arguments[i]);
+        }
+    }

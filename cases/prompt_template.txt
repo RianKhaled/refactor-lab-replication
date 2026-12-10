@@ -1,0 +1,13 @@
+You are refactoring real production Java code from Apache Commons CLI, class {CLASS_NAME}.
+Apply the Extract Method refactoring to the method below to improve readability and reduce its cyclomatic complexity.
+Constraints:
+- Behavior must stay exactly the same. The project's existing JUnit tests must still pass.
+- Keep the method's name, parameters, return type, annotations and thrown exceptions unchanged.
+- Move cohesive blocks into new private helper methods in the same class. Do not change any other code.
+- Do not add comments or Javadoc.
+Output format: return ONLY one ```java code block containing the refactored method followed by the new helper methods, ready to replace the original method in place. No explanation.
+
+Original method:
+```java
+{ORIGINAL_METHOD_SOURCE}
+```

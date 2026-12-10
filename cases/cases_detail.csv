@@ -1,0 +1,9 @@
+case,file,class,method,lizard_long_name,start_line,end_line,cc,nloc,params,category
+C1,src/main/java/org/apache/commons/cli/HelpFormatter.java,HelpFormatter,appendOptions,"HelpFormatter::appendOptions( final A sb , final int width , final Options options , final int leftPad , final int descPad)",423,494,20,64,5,Long method with nested loops
+C2,src/main/java/org/apache/commons/cli/PosixParser.java,PosixParser,flatten,"PosixParser::flatten( final Options options , final String [ ] arguments , final boolean stopAtNonOption)",137,188,15,46,3,Long method with branching
+C3,src/main/java/org/apache/commons/cli/Parser.java,Parser,parse,"Parser::parse( final Options options , final String [ ] arguments , final Properties properties , final boolean stopAtNonOption)",150,207,14,48,4,Long method with branching
+C4,src/main/java/org/apache/commons/cli/DefaultParser.java,DefaultParser,handleShortAndLongOption,DefaultParser::handleShortAndLongOption( final String hyphenToken),535,594,13,50,1,Deep conditional chain
+C5,src/main/java/org/apache/commons/cli/Parser.java,Parser,processProperties,Parser::processProperties( final Properties properties),271,304,13,29,1,Deep conditional chain
+C6,src/main/java/org/apache/commons/cli/help/TextStyle.java,TextStyle,pad,"TextStyle::pad( final boolean addIndent , final CharSequence text)",344,389,12,45,2,String formatting logic
+C7,src/main/java/org/apache/commons/cli/help/TextHelpAppendable.java,TextHelpAppendable,adjustTableFormat,TextHelpAppendable::adjustTableFormat( final TableDefinition table),152,200,12,43,1,Long method with nested loops
+C8,src/main/java/org/apache/commons/cli/GnuParser.java,GnuParser,flatten,"GnuParser::flatten( final Options options , final String [ ] arguments , final boolean stopAtNonOption)",56,97,12,40,3,Long method with branching

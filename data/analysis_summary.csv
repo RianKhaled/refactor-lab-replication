@@ -1,0 +1,7 @@
+model,model_version,batch,runs,gate1_pass,gate1_pass_rate,compile_failures,test_regressions,no_usable_code,harness_errors,extracted_runs,extraction_rate,cases_3of3_pass,cases_stable,mean_d_ccn,median_d_ccn,mean_d_nloc,median_d_nloc,mean_helpers,mean_family_ccn,mean_model_secs
+claude,claude-sonnet-5-5,12070717,24,19,79.2,5,0,0,0,19,79.2,6,7,-9.37,-10,-28.79,-33,4.37,18.53,12.58
+fable,claude-fable-5-2,12070724,24,21,87.5,3,0,0,0,21,87.5,7,8,-9.71,-10,-30.19,-33,3.57,17.24,13.42
+gpt,gpt-6.2-astra,12070717,24,23,95.8,1,0,0,0,23,95.8,7,7,-9.83,-10,-30.83,-33,3.3,16.96,19.67
+gpt6,gpt-6-astra,12070724,24,24,100.0,0,0,0,0,24,100.0,8,8,-9.92,-10.0,-31.17,-33.0,3.12,16.88,107.71
+haiku,claude-haiku-5-5,12070724,24,19,79.2,5,0,0,0,19,79.2,6,7,-9.42,-10,-29.47,-33,4.32,18.68,20.83
+opus,claude-opus-5-5,12070724,24,19,79.2,5,0,0,0,19,79.2,6,7,-9.95,-10,-31.26,-32,4.89,19.26,18.04
